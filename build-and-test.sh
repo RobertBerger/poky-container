@@ -16,10 +16,12 @@
 #
 set -e
 
-DOCKERFILE=`mktemp -p . Dockerfile.XXX`
+# Allow the user to specify another command to use for building such as podman.
+if [ "${ENGINE_CMD}" = "" ]; then
+    ENGINE_CMD="docker"
+fi
 
-sed -e "s#FROM reliableembeddedsystems/yocto:ubuntu-14.04#FROM reliableembeddedsystems/yocto:${BASE_DISTRO}#" Dockerfile > $DOCKERFILE
-docker build --pull -f $DOCKERFILE -t ${REPO}:${BASE_DISTRO} .
+${ENGINE_CMD} build --build-arg BASE_DISTRO=${BASE_DISTRO} --pull -t ${REPO}:${BASE_DISTRO} .
 
 if command -v annotate-output; then
     ANNOTATE_OUTPUT=annotate-output

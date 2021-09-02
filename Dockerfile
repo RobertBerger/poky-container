@@ -13,9 +13,12 @@
 # with this program; if not, write to the Free Software Foundation, Inc.,
 # 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-#FROM crops/yocto:ubuntu-14.04-base
-# this is __NOT__ what is used ;)
-FROM reliableembeddedsystems/yocto:ubuntu-14.04-base
+# Since this Dockerfile is used in multiple images, force the builder to
+# specify the BASE_DISTRO. This should hopefully prevent accidentally using
+# a default, when another distro was desired.
+ARG BASE_DISTRO=SPECIFY_ME
+
+FROM reliableembeddedsystems/yocto:$BASE_DISTRO-base
 
 USER root
 
@@ -23,7 +26,7 @@ ADD https://raw.githubusercontent.com/crops/extsdk-container/master/restrict_use
         https://raw.githubusercontent.com/crops/extsdk-container/master/restrict_groupadd.sh \
         https://raw.githubusercontent.com/crops/extsdk-container/master/usersetup.py \
         /usr/bin/
-COPY poky-entry.py poky-launch.sh /usr/bin/
+COPY distro-entry.sh poky-entry.py poky-launch.sh /usr/bin/
 COPY sudoers.usersetup /etc/
 
 # For ubuntu, do not use dash.
@@ -61,10 +64,10 @@ RUN apt-get -y install libncursesw5-dev
 # <-- rber
 
 # --> rber gcc-9
-RUN apt-get update && apt-get upgrade -y && apt-get install -y software-properties-common 
+# RUN apt-get update && apt-get upgrade -y && apt-get install -y software-properties-common 
 #python-software-properties
-RUN add-apt-repository ppa:ubuntu-toolchain-r/test -y && apt-get update
-RUN apt-get install -y gcc g++ gcc-9 g++-9
+# RUN add-apt-repository ppa:ubuntu-toolchain-r/test -y && apt-get update
+# RUN apt-get install -y gcc g++ gcc-9 g++-9
 #RUN update-alternatives --remove-all gcc
  # --> libstdc++ 
  # we need a libstdc++6 for this to work:
@@ -74,9 +77,13 @@ RUN apt-get install -y gcc g++ gcc-9 g++-9
  # fix? https://www.yoctoproject.org/pipermail/yocto/2019-April/044995.html
  #      https://www.yoctoproject.org/pipermail/yocto/2016-November/033134.html
  # <-- libstdc++
-RUN update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-9 90 --slave /usr/bin/g++ g++ /usr/bin/g++-9
-RUN gcc -v
+#RUN update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-9 90 --slave /usr/bin/g++ g++ /usr/bin/g++-9
+#RUN gcc -v
 # <-- rber gcc-9
+
+# --> honister needs some extra HOSTTOOLS
+#RUN apt-get install -y liblz4-tool zstd
+# <-- honister needs some extra HOSTTOOLS
 
 # --> rber extra packages for ST stuff
 #RUN DEBIAN_FRONTEND=noninteractive apt-get install -y tzdata
@@ -86,8 +93,9 @@ RUN gcc -v
 RUN apt-get install -y gdisk
 # <-- rber extra packages for ST stuff
 
-# --> rber repo
-RUN apt-get install -y repo
+# --> rber repo @@@TODO
+# repo is not a package for ub20 
+#RUN apt-get install -y repo
 # update repo for python3
 COPY usr/bin/repo /usr/bin/repo
 # <-- rber repo
@@ -135,6 +143,7 @@ COPY etc/containers/policy.json    /etc/containers/policy.json
 # The usersetup user is solely for adding a new user that has the same uid,
 # as the workspace. 70 is an arbitrary *low* unused uid on debian.
 RUN userdel -r yoctouser && \
+    mkdir /home/yoctouser && \
     groupadd -g 70 usersetup && \
     useradd -N -m -u 70 -g 70 usersetup && \
     chmod 755 /usr/bin/usersetup.py \
@@ -147,4 +156,4 @@ RUN userdel -r yoctouser && \
 USER usersetup
 ENV LANG=en_US.UTF-8
 
-ENTRYPOINT ["/usr/bin/dumb-init", "--", "/usr/bin/poky-entry.py"]
+ENTRYPOINT ["/usr/bin/distro-entry.sh", "/usr/bin/dumb-init", "--", "/usr/bin/poky-entry.py"]
