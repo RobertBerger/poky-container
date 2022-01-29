@@ -45,23 +45,32 @@ COPY etc/skel/gitconfig /etc/skel/.gitconfig
 # │   └── bitbake.vim
 # ├── ftplugin
 # │   └── bitbake.vim
+# ├── indent
+# │   └── bitbake.vim
 # ├── plugin
+# │   ├── newbbappend.vim
 # │   └── newbb.vim
 # └── syntax
 #     └── bitbake.vim
-COPY etc/skel/vim/.          /etc/skel/.vim/            
+
+COPY etc/skel/vim/.          /etc/skel/.vim/
 
 # key which is known to gitpod
 COPY etc/skel/ssh/.          /etc/skel/.ssh/
 
 # get updates
-RUN apt-get update -y 
-RUN apt-get upgrade -y 
+RUN apt-get update -y
+RUN apt-get upgrade -y
 
 # additional needed packages
 RUN apt-get -y install libncursesw5-dev
 
 # <-- rber
+
+# --> packages to create yocto docs
+RUN apt-get -y install make python3-pip
+RUN pip3 install sphinx sphinx_rtd_theme pyyaml
+# <-- packages to create yocto docs
 
 # --> rber gcc-9
 # RUN apt-get update && apt-get upgrade -y && apt-get install -y software-properties-common 
