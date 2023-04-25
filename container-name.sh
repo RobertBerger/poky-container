@@ -1,2 +1,2 @@
 CONTAINER_NAME="poky-container"
-TAG="2021-12-14-master-local-icecc-ub20-doc"
+TAG="2023-04-24-master-local-icecc-ub20-doc"
