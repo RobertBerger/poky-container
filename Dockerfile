@@ -117,7 +117,7 @@ RUN apt-get install -y icecc
 RUN apt-get install -y g++ libcap-ng-dev libglib2.0-dev libicecc-dev liblzo2-dev libncursesw5-dev meson ninja-build
 RUN mkdir -p ~/projects/icecream-sundae && \
     pushd ~/projects/icecream-sundae && \
-    git clone git://github.com/JPEWdev/icecream-sundae.git && \
+    git clone https://github.com/JPEWdev/icecream-sundae.git && \
     cd icecream-sundae/ && \
     mkdir builddir && \
     cd builddir/ && \
