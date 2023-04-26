@@ -98,7 +98,7 @@ RUN pip3 install sphinx sphinx_rtd_theme pyyaml
 #RUN DEBIAN_FRONTEND=noninteractive apt-get install -y tzdata
 #RUN apt-get install -y libegl1-mesa libsdl1.2-dev libssl-dev pylint3 python3-git python3-jinja2 python3-pexpect python3-pip
 #RUN apt-get install -y bsdmainutils
-RUN apt-get install -y libssl-dev
+RUN apt-get install -y libssl-dev bsdmainutils libgmp-dev libmpc-dev
 # we need this for the funny SD card image:
 RUN apt-get install -y gdisk
 # <-- rber extra packages for ST stuff
