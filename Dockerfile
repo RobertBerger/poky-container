@@ -128,6 +128,10 @@ RUN mkdir -p ~/projects/icecream-sundae && \
     popd
 # <-- rber icecream-sundae
 
+# --> rber github actions
+RUN apt-get install -y nodejs npm
+# <-- rber github actions
+
 # --> rber gui
 # just for testing
 RUN apt-get install -y xterm
