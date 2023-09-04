@@ -134,6 +134,7 @@ RUN apt-get install -y xterm
 # this is actually needed for:
 #   bitbake core-image-minimal -g -u taskexp
 RUN apt-get install -y python3-gi gobject-introspection gir1.2-gtk-3.0
+RUN apt-get install -y xdot
 # <-- rber gui
 
 # --> rber skopeo and friends

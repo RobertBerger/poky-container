@@ -6,7 +6,7 @@ then
     echo "+ $0: Too few arguments!"
     echo "+ use something like:"
     echo "+ $0 <docker image>" 
-    echo "+ $0 reslocal/${CONTAINER_NAME}"
+    echo "+ $0 reslocal/${CONTAINER_RUN_NAME}"
     exit
 fi
 
@@ -29,7 +29,8 @@ docker ps -a
 # start ash shell - need to start redis manually
 #echo "+ ID=\$(docker run --cap-drop=all -t -i -d -p ${PUBLIC_PORT}:6379 ${IMAGE_NAME} ash -l)"
 #ID=$(docker run --cap-drop=all -t -i -d -p ${PUBLIC_PORT}:6379 ${IMAGE_NAME} ash -l)
-ID=$(docker run -t -i -d -p ${IMAGE_NAME})
+ID=$(docker run -t -i -d ${1} /bin/sh -l)
+#ID=$(docker run -v ${PWD}/../../../:/workdir -t -i -d ${CONTAINER_RUN_NAME} /bin/sh -l)
 
 # let's attach to it:
 docker attach ${ID}
