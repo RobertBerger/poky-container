@@ -137,6 +137,10 @@ RUN apt-get install -y python3-gi gobject-introspection gir1.2-gtk-3.0
 RUN apt-get install -y xdot
 # <-- rber gui
 
+# --> rber qemu
+RUN apt-get install -y iptables
+# <-- rber qemu
+
 # --> rber skopeo and friends
 # usr/local/bin/
 # ├── convertSHA.sh
