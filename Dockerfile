@@ -68,28 +68,47 @@ RUN apt-get -y install libncursesw5-dev
 # <-- rber
 
 # --> packages to create yocto docs
-RUN apt-get -y install make python3-pip
-RUN pip3 install --upgrade pip setuptools wheel
-RUN pip3 install sphinx sphinx_rtd_theme pyyaml
+#RUN apt-get -y install make python3-pip
+#RUN pip3 install --upgrade pip setuptools wheel
+#RUN pip3 install sphinx sphinx_rtd_theme pyyaml
 # <-- packages to create yocto docs
+
+# --> packages to create yocto docs
+RUN apt-get -y install --no-install-recommends \
+    make \
+    python3-sphinx \
+    python3-sphinx-rtd-theme \
+    python3-yaml
+# <-- packages to create yocto docs
+
+
+
 #RUN apt-get update -y
 #RUN apt-get upgrade -y
 
 # --> packages for meta-spdxscanne
 # scancode-toolkit
-# moved this line a bit further up:
-#RUN pip3 install --upgrade pip setuptools wheel
-RUN pip3 install scancode-toolkit
+#RUN pip3 install scancode-toolkit
+#RUN scancode --version
+
+# pipx installieren (falls noch nicht geschehen)
+RUN apt-get -y install --no-install-recommends pipx
+
+# scancode-toolkit über pipx installieren und Pfad bereitstellen
+RUN pipx install scancode-toolkit
+ENV PATH="/root/.local/bin:$PATH"
+
 RUN scancode --version
+
 # bom
 RUN apt-get -y install golang
 RUN mkdir -p ~/projects/bom && \
-    pushd ~/projects/bom && \
+    cd ~/projects/bom && \
     git clone https://github.com/kubernetes-sigs/bom.git && \
     cd bom/cmd/bom && \
     go build . && \
-    mv bom /usr/local/bin/ && \
-    popd
+    mv bom /usr/local/bin/
+
 RUN bom version
 # <-- packages for meta-spdxscanner
 
@@ -138,15 +157,15 @@ RUN apt-get install -y icecc
 # --> rber icecream-sundae
 RUN apt-get install -y g++ libcap-ng-dev libglib2.0-dev libicecc-dev liblzo2-dev libncursesw5-dev meson ninja-build
 RUN mkdir -p ~/projects/icecream-sundae && \
-    pushd ~/projects/icecream-sundae && \
+    cd ~/projects/icecream-sundae && \
     git clone https://github.com/JPEWdev/icecream-sundae.git && \
     cd icecream-sundae/ && \
     mkdir builddir && \
     cd builddir/ && \
     meson .. --buildtype release && \
     ninja && \
-    ninja install && \
-    popd
+    ninja install
+
 RUN icecc --version
 #RUN icecream-sundae --version
 # <-- rber icecream-sundae
@@ -199,6 +218,7 @@ COPY etc/containers/policy.json    /etc/containers/policy.json
 # The usersetup user is solely for adding a new user that has the same uid,
 # as the workspace. 70 is an arbitrary *low* unused uid on debian.
 RUN userdel -r yoctouser && \
+    userdel -r ubuntu && \
     mkdir /home/yoctouser && \
     groupadd -g 70 usersetup && \
     useradd -N -m -u 70 -g 70 usersetup && \
@@ -211,5 +231,12 @@ RUN userdel -r yoctouser && \
 
 USER usersetup
 ENV LANG=en_US.UTF-8
+
+# Benutzer erstellen (falls nicht vorhanden)
+#USER root
+#RUN useradd -m pokyuser && \
+#    echo "pokyuser ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+
+#USER pokyuser
 
 ENTRYPOINT ["/usr/bin/distro-entry.sh", "/usr/bin/dumb-init", "--", "/usr/bin/poky-entry.py"]
