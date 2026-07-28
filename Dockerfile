@@ -69,8 +69,29 @@ RUN apt-get -y install libncursesw5-dev
 
 # --> packages to create yocto docs
 RUN apt-get -y install make python3-pip
+RUN pip3 install --upgrade pip setuptools wheel
 RUN pip3 install sphinx sphinx_rtd_theme pyyaml
 # <-- packages to create yocto docs
+#RUN apt-get update -y
+#RUN apt-get upgrade -y
+
+# --> packages for meta-spdxscanne
+# scancode-toolkit
+# moved this line a bit further up:
+#RUN pip3 install --upgrade pip setuptools wheel
+RUN pip3 install scancode-toolkit
+RUN scancode --version
+# bom
+RUN apt-get -y install golang
+RUN mkdir -p ~/projects/bom && \
+    pushd ~/projects/bom && \
+    git clone https://github.com/kubernetes-sigs/bom.git && \
+    cd bom/cmd/bom && \
+    go build . && \
+    mv bom /usr/local/bin/ && \
+    popd
+RUN bom version
+# <-- packages for meta-spdxscanner
 
 # --> rber gcc-9
 # RUN apt-get update && apt-get upgrade -y && apt-get install -y software-properties-common 
@@ -126,6 +147,8 @@ RUN mkdir -p ~/projects/icecream-sundae && \
     ninja && \
     ninja install && \
     popd
+RUN icecc --version
+#RUN icecream-sundae --version
 # <-- rber icecream-sundae
 
 # --> rber gui
@@ -153,6 +176,24 @@ COPY usr/local/bin/terrier         /usr/local/bin/terrier
 COPY usr/local/bin/convertSHA.sh   /usr/local/bin/convertSHA.sh
 COPY etc/containers/policy.json    /etc/containers/policy.json
 # <-- rber skopeo and friends
+
+# --> packages for meta-spdxscanne
+# scancode-toolkit
+#RUN pip3 install --upgrade pip setuptools wheel
+#RUN pip3 install scancode-toolkit
+
+# bom
+#RUN mkdir -p ~/projects/icecream-sundae && \
+#    pushd ~/projects/icecream-sundae && \
+#    git clone https://github.com/JPEWdev/icecream-sundae.git && \
+#    cd icecream-sundae/ && \
+#    mkdir builddir && \
+#    cd builddir/ && \
+#    meson .. --buildtype release && \
+#    ninja && \
+#    ninja install && \
+#    popd
+# <-- packages for meta-spdxscanner
 
 # We remove the user because we add a new one of our own.
 # The usersetup user is solely for adding a new user that has the same uid,
